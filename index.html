@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>FORTEST DIGILOG</title>
+    <link rel="stylesheet" href="./style.css">
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MONDE NISSIN CORPORATION MONITORING</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/7/72/Monde_Nissin_logo.svg" alt="Monde Nissin Logo" id="logo">
+            <div class="titles">
+                <h1 id="systemTitle">Monde Nissin Corporation Monitoring</h1>
+                <h2>Monde Nissin Corporation</h2>
+            </div>
+        </div>
+        <div class="system-switch">
+            <button class="system-btn active" data-sys="vr">Vuelto and Redel Monitoring</button>
+            <button class="system-btn" data-sys="tr">Truck Return Logbook</button>
+            <button class="system-btn" data-sys="bo">BO Monitoring</button>
+        </div>
+    </header>
+    <div id="vrContainer">
+        <nav class="tabs">
+            <button id="vr_addTab" class="tab-button active">Add Entry</button>
+            <button id="vr_viewTab" class="tab-button">View Logs</button>
+            <button id="vr_truckerTab" class="tab-button">Trucker Data</button>
+            <button id="vr_storesTab" class="tab-button">Stores Data</button>
+        </nav>
+        <main>
+            <div id="vr_addModal" class="content-section">
+                <h2>Add New Entry</h2>
+                <form id="vr_logForm" autocomplete="off" novalidate>
+                    <div class="form-row vr-form-row">
+                        <div class="form-group">
+                            <label>Date Received:</label>
+                            <input type="date" id="vr_dateReceived" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="vr_truckerSelect">Trucker:</label>
+                            <select id="vr_truckerSelect" required>
+                                <option value="">Select Trucker</option>
+                                <option value="DREAM">DREAM</option>
+                                <option value="LLEYTON">LLEYTON</option>
+                                <option value="PCL">PCL</option>
+                                <option value="FAST">FAST</option>
+                                <option value="ROADWISE">ROADWISE</option>
+                                <option value="ROYAL CARGO">ROYAL CARGO</option>
+                                <option value="AIRSPEED">AIRSPEED</option>
+                                <option value="TRANSPORTIFY">TRANSPORTIFY</option>
+                                <option value="Others">Others</option>
+                            </select>
+                            <div id="vr_truckerOther" style="display:none; margin-top:5px;">
+                                <input type="text" id="vr_truckerInput" placeholder="Specify Other">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="vr_plateNo">Plate No.:</label>
+                            <input type="text" id="vr_plateNo" required pattern="[A-Za-z0-9 ]{1,20}" title="Alphanumeric plate number up to 20 characters" autocomplete="off">
+                        </div>
+                        <div class="form-group">
+                            <label for="vr_invoice">Invoice #:</label>
+                            <input type="number" id="vr_invoice" required autocomplete="off">
+                        </div>
+                        <div class="form-group">
+                            <label for="vr_storeCode">Store Code:</label>
+                            <input type="number" id="vr_storeCode" required autocomplete="off">
+                        </div>
+                        <div class="form-group">
+                            <label for="vr_storeName">Store Name:</label>
+                            <input type="text" id="vr_storeName" required autocomplete="off">
+                        </div>
+                    </div>
+                    <div id="vr_itemsSection">
+                        <div id="vr_itemsContainer"></div>
+                        <button type="button" id="vr_addItem">Add SKU</button>
+                    </div>
+                    <div class="form-row vr-form-row">
+                        <div class="form-group">
+                            <label for="vr_BoCheckBySelect">Received by:</label>
+                            <select id="vr_BoCheckBySelect">
+                                <option value="">Select</option>
+                                <option value="C.Datingaling">C.Datingaling</option>
+                                <option value="C.Factor">C.Factor</option>
+                                <option value="L.Espinoza">L.Espinoza</option>
+                                <option value="T.Luterte">T.Luterte</option>
+                                <option value="J.Arinto">J.Arinto</option>
+                                <option value="J.Tubeo">J.Tubeo</option>
+                                <option value="Others">Others</option>
+                            </select>
+                            <div id="vr_BoOther" style="display:none; margin-top:5px;">
+                                <input type="text" id="vr_BoInput" placeholder="Specify Other">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="vr_remarks">Remarks:</label>
+                            <textarea id="vr_remarks"></textarea>
+                        </div>
+                    </div>
+                    <button type="submit">Add Entry</button>
+                </form>
+            </div>
+            <div id="vr_viewModal" class="content-section" style="display: none;">
+                <h2>Log Entries</h2>
+                <section id="vr_logTableSection">
+                    <div class="search-container">
+                        <label for="vr_searchInput">Search:</label>
+                        <input type="text" id="vr_searchInput" placeholder="Search logs...">
+                    </div>
+                    <div class="table-actions">
+                        <button id="vr_exportExcel">Export to Excel</button>
+                        <button id="vr_clearAllData">Clear All Data</button>
+                        <button id="vr_toggleEditLogs">Edit</button>
+                    </div>
+                    <div class="table-container">
+                        <table id="vr_logTable">
+                            <thead>
+                                <tr>
+                                    <th data-sort="dateReceived">Date Received</th>
+                                    <th data-sort="trucker">Trucker</th>
+                                    <th data-sort="plateNo">Plate No.</th>
+                                    <th data-sort="invoice">Invoice #</th>
+                                    <th data-sort="storeCode">Store Code</th>
+                                    <th data-sort="storeName">Store Name</th>
+                                    <th data-sort="sku">SKU</th>
+                                    <th data-sort="qty">Qty</th>
+                                    <th data-sort="boCheckBy">Received By</th>
+                                    <th data-sort="remarks">Remarks</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+            <div id="vr_truckerSection" class="content-section" style="display: none;">
+                <h2>Trucker Data</h2>
+                <div class="table-actions">
+                    <button id="vr_addTruckerData">Add Data</button>
+                    <button id="vr_addMultipleTruckerData">Add Multiple</button>
+                    <button id="vr_clearTruckerData">Clear Data</button>
+                    <button id="vr_toggleEditTruckers">Edit</button>
+                </div>
+                <div class="table-container">
+                    <table id="vr_truckerTable">
+                        <thead>
+                            <tr>
+                                <th>Plate No.</th>
+                                <th>Trucker</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+            <div id="vr_storesSection" class="content-section" style="display: none;">
+                <h2>Stores Data</h2>
+                <div class="table-actions">
+                    <button id="vr_addStoreData">Add Data</button>
+                    <button id="vr_addMultipleStoreData">Add Multiple</button>
+                    <button id="vr_clearStoreData">Clear Data</button>
+                    <button id="vr_toggleEditStores">Edit</button>
+                </div>
+                <div class="table-container">
+                    <table id="vr_storesTable">
+                        <thead>
+                            <tr>
+                                <th>Store Code</th>
+                                <th>Store Name</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+            <div id="vr_editModal" class="modal">
+                <div class="modal-content">
+                    <span class="close">&times;</span>
+                    <h2>Edit Entry</h2>
+                    <form id="vr_editForm" autocomplete="off" novalidate>
+                        <div class="form-row vr-form-row">
+                        <div class="form-group">
+                            <label>Date Received:</label>
+                            <input type="date" id="vr_editDateReceived">
+                        </div>
+                        <div class="form-group">
+                            <label for="vr_editTruckerSelect">Trucker:</label>
+                            <select id="vr_editTruckerSelect" required>
+                                <option value="">Select Trucker</option>
+                                <option value="DREAM">DREAM</option>
+                                <option value="LLEYTON">LLEYTON</option>
+                                <option value="PCL">PCL</option>
+                                <option value="FAST">FAST</option>
+                                <option value="ROADWISE">ROADWISE</option>
+                                <option value="ROYAL CARGO">ROYAL CARGO</option>
+                                <option value="AIRSPEED">AIRSPEED</option>
+                                <option value="TRANSPORTIFY">TRANSPORTIFY</option>
+                                <option value="Others">Others</option>
+                            </select>
+                            <div id="vr_editTruckerOther" style="display:none; margin-top:5px;">
+                                <input type="text" id="vr_editTruckerInput" placeholder="Specify Other">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="vr_editPlateNo">Plate No.:</label>
+                            <input type="text" id="vr_editPlateNo" required pattern="[A-Za-z0-9 ]{1,20}" title="Alphanumeric plate number up to 20 characters" autocomplete="off">
+                        </div>
+                        <div class="form-group">
+                            <label for="vr_editInvoice">Invoice #:</label>
+                            <input type="number" id="vr_editInvoice" required autocomplete="off">
+                        </div>
+                        <div class="form-group">
+                            <label for="vr_editStoreCode">Store Code:</label>
+                            <input type="number" id="vr_editStoreCode" required autocomplete="off">
+                        </div>
+                        <div class="form-group">
+                            <label for="vr_editStoreName">Store Name:</label>
+                            <input type="text" id="vr_editStoreName" required autocomplete="off">
+                        </div>
+                        <div class="form-group">
+                            <label for="vr_editSku">SKU:</label>
+                            <input type="text" id="vr_editSku" list="vr_skuList" required autocomplete="off">
+                        </div>
+                        <div class="form-group">
+                            <label for="vr_editQty">Qty:</label>
+                            <input type="number" id="vr_editQty" required min="0" title="Quantity (non-negative integer)">
+                        </div>
+                        <div class="form-group">
+                            <label for="vr_editBoCheckBySelect">Received by:</label>
+                            <select id="vr_editBoCheckBySelect">
+                                <option value="">Select</option>
+                                <option value="C.Datingaling">C.Datingaling</option>
+                                <option value="C.Factor">C.Factor</option>
+                                <option value="L.Espinoza">L.Espinoza</option>
+                                <option value="T.Luterte">T.Luterte</option>
+                                <option value="J.Arinto">J.Arinto</option>
+                                <option value="J.Tubeo">J.Tubeo</option>
+                                <option value="Others">Others</option>
+                            </select>
+                            <div id="vr_editBoOther" style="display:none; margin-top:5px;">
+                                <input type="text" id="vr_editBoInput" placeholder="Specify Other">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="vr_editRemarks">Remarks:</label>
+                            <textarea id="vr_editRemarks"></textarea>
+                        </div>
+                        </div>
+                        <button type="submit">Save Changes</button>
+                    </form>
+                </div>
+            </div>
+            <div id="vr_addTruckerModal" class="modal">
+                <div class="modal-content">
+                    <span class="close">&times;</span>
+                    <h2>Add Trucker</h2>
+                    <form id="vr_addTruckerForm" autocomplete="off" novalidate>
+                        <div class="form-group">
+                            <label for="vr_addTruckerPlate">Plate No.:</label>
+                            <input type="text" id="vr_addTruckerPlate">
+                        </div>
+                        <div class="form-group">
+                            <label for="vr_addTruckerTruckerSelect">Trucker:</label>
+                            <select id="vr_addTruckerTruckerSelect" required>
+                                <option value="">Select Trucker</option>
+                                <option value="DREAM">DREAM</option>
+                                <option value="LLEYTON">LLEYTON</option>
+                                <option value="PCL">PCL</option>
+                                <option value="FAST">FAST</option>
+                                <option value="ROADWISE">ROADWISE</option>
+                                <option value="ROYAL CARGO">ROYAL CARGO</option>
+                                <option value="AIRSPEED">AIRSPEED</option>
+                                <option value="TRANSPORTIFY">TRANSPORTIFY</option>
+                                <option value="Others">Others</option>
+                            </select>
+                            <div id="vr_addTruckerTruckerOther" style="display:none; margin-top:5px;">
+                                <input type="text" id="vr_addTruckerTruckerInput" placeholder="Specify Other">
+                            </div>
+                        </div>
+                        <button type="submit">Add</button>
+                    </form>
+                </div>
+            </div>
+            <div id="vr_editTruckerModal" class="modal">
+                <div class="modal-content">
+                    <span class="close">&times;</span>
+                    <h2>Edit Trucker</h2>
+                    <form id="vr_editTruckerForm" autocomplete="off" novalidate>
+                        <div class="form-group">
+                            <label for="vr_editTruckerPlate">Plate No.:</label>
+                            <input type="text" id="vr_editTruckerPlate">
+                        </div>
+                        <div class="form-group">
+                            <label for="vr_editTruckerTruckerSelect">Trucker:</label>
+                            <select id="vr_editTruckerTruckerSelect" required>
+                                <option value="">Select Trucker</option>
+                                <option value="DREAM">DREAM</option>
+                                <option value="LLEYTON">LLEYTON</option>
+                                <option value="PCL">PCL</option>
+                                <option value="FAST">FAST</option>
+                                <option value="ROADWISE">ROADWISE</option>
+                                <option value="ROYAL CARGO">ROYAL CARGO</option>
+                                <option value="AIRSPEED">AIRSPEED</option>
+                                <option value="TRANSPORTIFY">TRANSPORTIFY</option>
+                                <option value="Others">Others</option>
+                            </select>
+                            <div id="vr_editTruckerTruckerOther" style="display:none; margin-top:5px;">
+                                <input type="text" id="vr_editTruckerTruckerInput" placeholder="Specify Other">
+                            </div>
+                        </div>
+                        <button type="submit">Save Changes</button>
+                    </form>
+                </div>
+            </div>
+            <div id="vr_removeModal" class="modal">
+                <div class="modal-content remove-modal-content">
+                    <span class="close">&times;</span>
+                    <h2>Confirm Removal</h2>
+                    <p>Do you want to remove this entry?</p>
+                    <div class="modal-actions">
+                        <button id="vr_confirmRemove" class="action-btn confirm">Yes, Remove</button>
+                        <button id="vr_cancelRemove" class="action-btn cancel">Cancel</button>
+                    </div>
+                </div>
+            </div>
+            <div id="vr_removeTruckerModal" class="modal">
+                <div class="modal-content remove-modal-content">
+                    <span class="close">&times;</span>
+                    <h2>Confirm Removal</h2>
+                    <p>Do you want to remove this trucker data?</p>
+                    <div class="modal-actions">
+                        <button id="vr_confirmRemoveTrucker" class="action-btn confirm">Yes, Remove</button>
+                        <button id="vr_cancelRemoveTrucker" class="action-btn cancel">Cancel</button>
+                    </div>
+                </div>
+            </div>
+            <div id="vr_clearAllModal" class="modal">
+                <div class="modal-content remove-modal-content">
+                    <span class="close">&times;</span>
+                    <h2>Confirm Clear All Data</h2>
+                    <p>Do you want to clear all log entries? This action cannot be undone.</p>
+                    <div class="modal-actions">
+                        <button id="vr_confirmClearAll" class="action-btn confirm">Yes, Clear All</button>
+                        <button id="vr_cancelClearAll" class="action-btn cancel">Cancel</button>
+                    </div>
+                </div>
+            </div>
+            <div id="vr_clearTruckerModal" class="modal">
+                <div class="modal-content remove-modal-content">
+                    <span class="close">&times;</span>
+                    <h2>Confirm Clear All Trucker Data</h2>
+                    <p>Do you want to clear all trucker data? This action cannot be undone.</p>
+                    <div class="modal-actions">
+                        <button id="vr_confirmClearTrucker" class="action-btn confirm">Yes, Clear All</button>
+                        <button id="vr_cancelClearTrucker" class="action-btn cancel">Cancel</button>
+                    </div>
+                </div>
+            </div>
+            <div id="vr_addMultipleTruckerModal" class="modal">
+                <div class="modal-content">
+                    <span class="close">&times;</span>
+                    <h2>Add Multiple Truckers</h2>
+                    <div class="table-container">
+                        <table id="vr_multipleTruckerTable">
+                            <thead>
+                                <tr>
+                                    <th>Plate No.</th>
+                                    <th>Trucker</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                    <button id="vr_pasteMultipleData" class="action-btn paste">Paste from Clipboard</button>
+                    <button id="vr_addMultipleRow" class="action-btn add-row">Add Row</button>
+                    <button id="vr_saveMultipleTruckers" class="action-btn confirm">Save All</button>
+                </div>
+            </div>
+            <div id="vr_addStoreModal" class="modal">
+                <div class="modal-content">
+                    <span class="close">&times;</span>
+                    <h2>Add Store</h2>
+                    <form id="vr_addStoreForm" autocomplete="off" novalidate>
+                        <div class="form-group">
+                            <label for="vr_addStoreCode">Store Code:</label>
+                            <input type="number" id="vr_addStoreCode">
+                        </div>
+                        <div class="form-group">
+                            <label for="vr_addStoreName">Store Name:</label>
+                            <input type="text" id="vr_addStoreName">
+                        </div>
+                        <button type="submit">Add</button>
+                    </form>
+                </div>
+            </div>
+            <div id="vr_editStoreModal" class="modal">
+                <div class="modal-content">
+                    <span class="close">&times;</span>
+                    <h2>Edit Store</h2>
+                    <form id="vr_editStoreForm" autocomplete="off" novalidate>
+                        <div class="form-group">
+                            <label for="vr_editStoreCode">Store Code:</label>
+                            <input type="number" id="vr_editStoreCode">
+                        </div>
+                        <div class="form-group">
+                            <label for="vr_editStoreName">Store Name:</label>
+                            <input type="text" id="vr_editStoreName">
+                        </div>
+                        <button type="submit">Save Changes</button>
+                    </form>
+                </div>
+            </div>
+            <div id="vr_removeStoreModal" class="modal">
+                <div class="modal-content remove-modal-content">
+                    <span class="close">&times;</span>
+                    <h2>Confirm Removal</h2>
+                    <p>Do you want to remove this store data?</p>
+                    <div class="modal-actions">
+                        <button id="vr_confirmRemoveStore" class="action-btn confirm">Yes, Remove</button>
+                        <button id="vr_cancelRemoveStore" class="action-btn cancel">Cancel</button>
+                    </div>
+                </div>
+            </div>
+            <div id="vr_clearStoreModal" class="modal">
+                <div class="modal-content remove-modal-content">
+                    <span class="close">&times;</span>
+                    <h2>Confirm Clear All Store Data</h2>
+                    <p>Do you want to clear all store data? This action cannot be undone.</p>
+                    <div class="modal-actions">
+                        <button id="vr_confirmClearStore" class="action-btn confirm">Yes, Clear All</button>
+                        <button id="vr_cancelClearStore" class="action-btn cancel">Cancel</button>
+                    </div>
+                </div>
+            </div>
+            <div id="vr_addMultipleStoreModal" class="modal">
+                <div class="modal-content">
+                    <span class="close">&times;</span>
+                    <h2>Add Multiple Stores</h2>
+                    <div class="table-container">
+                        <table id="vr_multipleStoreTable">
+                            <thead>
+                                <tr>
+                                    <th>Store Code</th>
+                                    <th>Store Name</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                    <button id="vr_pasteMultipleStoreData" class="action-btn paste">Paste from Clipboard</button>
+                    <button id="vr_addMultipleStoreRow" class="action-btn add-row">Add Row</button>
+                    <button id="vr_saveMultipleStores" class="action-btn confirm">Save All</button>
+                </div>
+            </div>
+            <datalist id="vr_skuList">
+                <option value="MFB600G">
+                <option value="MFB300G">
+                <option value="MWB600G">
+                <option value="MWB400G">
+                <option value="MMB600G">
+                <option value="MMB400G">
+                <option value="WNSW350G">
+                <option value="WDFW350G">
+                <option value="WPTB450G">
+                <option value="WBPL525G">
+            </datalist>
+        </main>
+    </div>
+    <div id="trContainer" style="display: none;">
+        <nav class="tabs">
+            <button id="tr_addTab" class="tab-button active">Add Entry</button>
+            <button id="tr_viewTab" class="tab-button">View Logs</button>
+            <button id="tr_truckerTab" class="tab-button">Trucker Data</button>
+        </nav>
+        <main>
+            <div id="tr_addModal" class="content-section">
+                <h2>Add New Entry</h2>
+                <form id="tr_logForm" autocomplete="off" novalidate>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Date Received:</label>
+                            <input type="date" id="tr_dateReceived" required readonly>
+                        </div>
+                        <div class="form-group time-section">
+                            <label>Arrival Time:</label>
+                            <div class="time-group">
+                                <input type="text" id="tr_hour" placeholder="HH" maxlength="2" pattern="(0[1-9]|1[0-2])" required>
+                                :
+                                <input type="text" id="tr_minute" placeholder="MM" maxlength="2" pattern="[0-5][0-9]" required>
+                                <select id="tr_ampm" required>
+                                    <option value="AM">AM</option>
+                                    <option value="PM">PM</option>
+                                </select>
+                            </div>
+                            <button type="button" id="tr_setCurrentTime">Set Current Time</button>
+                        </div>
+                        <div class="form-group">
+                            <label for="tr_truckerSelect">Trucker:</label>
+                            <select id="tr_truckerSelect" required>
+                                <option value="">Select Trucker</option>
+                                <option value="DREAM">DREAM</option>
+                                <option value="LLEYTON">LLEYTON</option>
+                                <option value="PCL">PCL</option>
+                                <option value="FAST">FAST</option>
+                                <option value="ROADWISE">ROADWISE</option>
+                                <option value="ROYAL CARGO">ROYAL CARGO</option>
+                                <option value="AIRSPEED">AIRSPEED</option>
+                                <option value="TRANSPORTIFY">TRANSPORTIFY</option>
+                                <option value="Others">Others</option>
+                            </select>
+                            <div id="tr_truckerOther" style="display:none; margin-top:5px;">
+                                <input type="text" id="tr_truckerInput" placeholder="Specify Other">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="tr_plateNo">Plate No.:</label>
+                            <input type="text" id="tr_plateNo" required pattern="[A-Za-z0-9 ]{1,20}" title="Alphanumeric plate number up to 20 characters" autocomplete="off">
+                        </div>
+                        <div class="form-group">
+                            <label for="tr_cluster">Cluster:</label>
+                            <input type="text" id="tr_cluster" required autocomplete="off">
+                        </div>
+                        <div class="form-group">
+                            <label for="tr_crates">Crates:</label>
+                            <input type="number" id="tr_crates" required min="0" title="Number of crates (non-negative integer)">
+                        </div>
+                        <div class="form-group">
+                            <label for="tr_bo">BO:</label>
+                            <input type="number" id="tr_bo" required min="0" title="BO value (non-negative integer)">
+                        </div>
+                        <div class="form-group">
+                            <label for="tr_mcs">MCS Compliance:</label>
+                            <select id="tr_mcs" required>
+                                <option value="">Select</option>
+                                <option value="YES">YES</option>
+                                <option value="NO">NO</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="tr_BoCheckBySelect">BO Checked By:</label>
+                            <select id="tr_BoCheckBySelect">
+                                <option value="">Select</option>
+                                <option value="C.Datingaling">C.Datingaling</option>
+                                <option value="C.Factor">C.Factor</option>
+                                <option value="L.Espinoza">L.Espinoza</option>
+                                <option value="T.Luterte">T.Luterte</option>
+                                <option value="J.Arinto">J.Arinto</option>
+                                <option value="J.Tubeo">J.Tubeo</option>
+                                <option value="Others">Others</option>
+                            </select>
+                            <div id="tr_BoOther" style="display:none; margin-top:5px;">
+                                <input type="text" id="tr_BoInput" placeholder="Specify Other">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="tr_remarks">Remarks:</label>
+                            <textarea id="tr_remarks"></textarea>
+                        </div>
+                    </div>
+                    <button type="submit">Add Entry</button>
+                </form>
+            </div>
+            <div id="tr_viewModal" class="content-section" style="display: none;">
+                <h2>Log Entries</h2>
+                <section id="tr_logTableSection">
+                    <div class="search-container">
+                        <label for="tr_searchInput">Search:</label>
+                        <input type="text" id="tr_searchInput" placeholder="Search logs...">
+                    </div>
+                    <div class="table-actions">
+                        <button id="tr_exportExcel">Export to Excel</button>
+                        <button id="tr_clearAllData">Clear All Data</button>
+                        <button id="tr_toggleEditLogs">Edit</button>
+                    </div>
+                    <div class="table-container">
+                        <table id="tr_logTable">
+                            <thead>
+                                <tr>
+                                    <th data-sort="dateReceived">Date Received</th>
+                                    <th data-sort="arrivalTime">Arrival Time</th>
+                                    <th data-sort="trucker">Trucker</th>
+                                    <th data-sort="plateNo">Plate No.</th>
+                                    <th data-sort="cluster">Cluster</th>
+                                    <th data-sort="crates">Crates</th>
+                                    <th data-sort="bo">BO</th>
+                                    <th data-sort="mcs">MCS Compliance</th>
+                                    <th data-sort="boCheckBy">BO Checked By</th>
+                                    <th data-sort="remarks">Remarks</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+            <div id="tr_truckerSection" class="content-section" style="display: none;">
+                <h2>Trucker Data</h2>
+                <div class="table-actions">
+                    <button id="tr_addTruckerData">Add Data</button>
+                    <button id="tr_addMultipleTruckerData">Add Multiple</button>
+                    <button id="tr_clearTruckerData">Clear Data</button>
+                </div>
+                <div class="table-container">
+                    <table id="tr_truckerTable">
+                        <thead>
+                            <tr>
+                                <th>Plate No.</th>
+                                <th>Trucker</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+            <div id="tr_editModal" class="modal">
+                <div class="modal-content">
+                    <span class="close">&times;</span>
+                    <h2>Edit Entry</h2>
+                    <form id="tr_editForm" autocomplete="off" novalidate>
+                        <div class="form-row">
+                        <div class="form-group">
+                            <label>Date Received:</label>
+                            <input type="date" id="tr_editDateReceived" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Arrival Time:</label>
+                            <div class="time-group">
+                                <input type="text" id="tr_editHour" placeholder="HH" maxlength="2" pattern="(0[1-9]|1[0-2])" required>
+                                :
+                                <input type="text" id="tr_editMinute" placeholder="MM" maxlength="2" pattern="[0-5][0-9]" required>
+                                <select id="tr_editAmpm" required>
+                                    <option value="AM">AM</option>
+                                    <option value="PM">PM</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="tr_editTruckerSelect">Trucker:</label>
+                            <select id="tr_editTruckerSelect" required>
+                                <option value="">Select Trucker</option>
+                                <option value="DREAM">DREAM</option>
+                                <option value="LLEYTON">LLEYTON</option>
+                                <option value="PCL">PCL</option>
+                                <option value="FAST">FAST</option>
+                                <option value="ROADWISE">ROADWISE</option>
+                                <option value="ROYAL CARGO">ROYAL CARGO</option>
+                                <option value="AIRSPEED">AIRSPEED</option>
+                                <option value="TRANSPORTIFY">TRANSPORTIFY</option>
+                                <option value="Others">Others</option>
+                            </select>
+                            <div id="tr_editTruckerOther" style="display:none; margin-top:5px;">
+                                <input type="text" id="tr_editTruckerInput" placeholder="Specify Other">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="tr_editPlateNo">Plate No.:</label>
+                            <input type="text" id="tr_editPlateNo" required pattern="[A-Za-z0-9 ]{1,20}" title="Alphanumeric plate number up to 20 characters" autocomplete="off">
+                        </div>
+                        <div class="form-group">
+                            <label for="tr_editCluster">Cluster:</label>
+                            <input type="text" id="tr_editCluster" required autocomplete="off">
+                        </div>
+                        <div class="form-group">
+                            <label for="tr_editCrates">Crates:</label>
+                            <input type="number" id="tr_editCrates" required min="0" title="Number of crates (non-negative integer)">
+                        </div>
+                        <div class="form-group">
+                            <label for="tr_editBo">BO:</label>
+                            <input type="number" id="tr_editBo" required min="0" title="BO value (non-negative integer)">
+                        </div>
+                        <div class="form-group">
+                            <label for="tr_editMcs">MCS Compliance:</label>
+                            <select id="tr_editMcs" required>
+                                <option value="">Select</option>
+                                <option value="YES">YES</option>
+                                <option value="NO">NO</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="tr_editBoCheckBySelect">BO Checked By:</label>
+                            <select id="tr_editBoCheckBySelect">
+                                <option value="">Select</option>
+                                <option value="C.Datingaling">C.Datingaling</option>
+                                <option value="C.Factor">C.Factor</option>
+                                <option value="L.Espinoza">L.Espinoza</option>
+                                <option value="T.Luterte">T.Luterte</option>
+                                <option value="J.Arinto">J.Arinto</option>
+                                <option value="J.Tubeo">J.Tubeo</option>
+                                <option value="Others">Others</option>
+                            </select>
+                            <div id="tr_editBoOther" style="display:none; margin-top:5px;">
+                                <input type="text" id="tr_editBoInput" placeholder="Specify Other">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="tr_editRemarks">Remarks:</label>
+                            <textarea id="tr_editRemarks"></textarea>
+                        </div>
+                        </div>
+                        <button type="submit">Save Changes</button>
+                    </form>
+                </div>
+            </div>
+            <div id="tr_addTruckerModal" class="modal">
+                <div class="modal-content">
+                    <span class="close">&times;</span>
+                    <h2>Add Trucker</h2>
+                    <form id="tr_addTruckerForm" autocomplete="off" novalidate>
+                        <div class="form-group">
+                            <label for="tr_addTruckerPlate">Plate No.:</label>
+                            <input type="text" id="tr_addTruckerPlate">
+                        </div>
+                        <div class="form-group">
+                            <label for="tr_addTruckerTruckerSelect">Trucker:</label>
+                            <select id="tr_addTruckerTruckerSelect" required>
+                                <option value="">Select Trucker</option>
+                                <option value="DREAM">DREAM</option>
+                                <option value="LLEYTON">LLEYTON</option>
+                                <option value="PCL">PCL</option>
+                                <option value="FAST">FAST</option>
+                                <option value="ROADWISE">ROADWISE</option>
+                                <option value="ROYAL CARGO">ROYAL CARGO</option>
+                                <option value="AIRSPEED">AIRSPEED</option>
+                                <option value="TRANSPORTIFY">TRANSPORTIFY</option>
+                                <option value="Others">Others</option>
+                            </select>
+                            <div id="tr_addTruckerTruckerOther" style="display:none; margin-top:5px;">
+                                <input type="text" id="tr_addTruckerTruckerInput" placeholder="Specify Other">
+                            </div>
+                        </div>
+                        <button type="submit">Add</button>
+                    </form>
+                </div>
+            </div>
+            <div id="tr_editTruckerModal" class="modal">
+                <div class="modal-content">
+                    <span class="close">&times;</span>
+                    <h2>Edit Trucker</h2>
+                    <form id="tr_editTruckerForm" autocomplete="off" novalidate>
+                        <div class="form-group">
+                            <label for="tr_editTruckerPlate">Plate No.:</label>
+                            <input type="text" id="tr_editTruckerPlate">
+                        </div>
+                        <div class="form-group">
+                            <label for="tr_editTruckerTruckerSelect">Trucker:</label>
+                            <select id="tr_editTruckerTruckerSelect" required>
+                                <option value="">Select Trucker</option>
+                                <option value="DREAM">DREAM</option>
+                                <option value="LLEYTON">LLEYTON</option>
+                                <option value="PCL">PCL</option>
+                                <option value="FAST">FAST</option>
+                                <option value="ROADWISE">ROADWISE</option>
+                                <option value="ROYAL CARGO">ROYAL CARGO</option>
+                                <option value="AIRSPEED">AIRSPEED</option>
+                                <option value="TRANSPORTIFY">TRANSPORTIFY</option>
+                                <option value="Others">Others</option>
+                            </select>
+                            <div id="tr_editTruckerTruckerOther" style="display:none; margin-top:5px;">
+                                <input type="text" id="tr_editTruckerTruckerInput" placeholder="Specify Other">
+                            </div>
+                        </div>
+                        <button type="submit">Save Changes</button>
+                    </form>
+                </div>
+            </div>
+            <div id="tr_removeModal" class="modal">
+                <div class="modal-content remove-modal-content">
+                    <span class="close">&times;</span>
+                    <h2>Confirm Removal</h2>
+                    <p>Do you want to remove this entry?</p>
+                    <div class="modal-actions">
+                        <button id="tr_confirmRemove" class="action-btn confirm">Yes, Remove</button>
+                        <button id="tr_cancelRemove" class="action-btn cancel">Cancel</button>
+                    </div>
+                </div>
+            </div>
+            <div id="tr_removeTruckerModal" class="modal">
+                <div class="modal-content remove-modal-content">
+                    <span class="close">&times;</span>
+                    <h2>Confirm Removal</h2>
+                    <p>Do you want to remove this trucker data?</p>
+                    <div class="modal-actions">
+                        <button id="tr_confirmRemoveTrucker" class="action-btn confirm">Yes, Remove</button>
+                        <button id="tr_cancelRemoveTrucker" class="action-btn cancel">Cancel</button>
+                    </div>
+                </div>
+            </div>
+            <div id="tr_clearAllModal" class="modal">
+                <div class="modal-content remove-modal-content">
+                    <span class="close">&times;</span>
+                    <h2>Confirm Clear All Data</h2>
+                    <p>Do you want to clear all log entries? This action cannot be undone.</p>
+                    <div class="modal-actions">
+                        <button id="tr_confirmClearAll" class="action-btn confirm">Yes, Clear All</button>
+                        <button id="tr_cancelClearAll" class="action-btn cancel">Cancel</button>
+                    </div>
+                </div>
+            </div>
+            <div id="tr_clearTruckerModal" class="modal">
+                <div class="modal-content remove-modal-content">
+                    <span class="close">&times;</span>
+                    <h2>Confirm Clear All Trucker Data</h2>
+                    <p>Do you want to clear all trucker data? This action cannot be undone.</p>
+                    <div class="modal-actions">
+                        <button id="tr_confirmClearTrucker" class="action-btn confirm">Yes, Clear All</button>
+                        <button id="tr_cancelClearTrucker" class="action-btn cancel">Cancel</button>
+                    </div>
+                </div>
+            </div>
+            <div id="tr_addMultipleTruckerModal" class="modal">
+                <div class="modal-content">
+                    <span class="close">&times;</span>
+                    <h2>Add Multiple Truckers</h2>
+                    <div class="table-container">
+                        <table id="tr_multipleTruckerTable">
+                            <thead>
+                                <tr>
+                                    <th>Plate No.</th>
+                                    <th>Trucker</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                    <button id="tr_pasteMultipleData" class="action-btn paste">Paste from Clipboard</button>
+                    <button id="tr_addMultipleRow" class="action-btn add-row">Add Row</button>
+                    <button id="tr_saveMultipleTruckers" class="action-btn confirm">Save All</button>
+                </div>
+            </div>
+        </main>
+    </div>
+    <div id="boContainer" style="display: none;">
+        <nav class="tabs">
+            <button id="bo_addTab" class="tab-button active">Add Entry</button>
+            <button id="bo_viewTab" class="tab-button">View Logs</button>
+            <button id="bo_storesTab" class="tab-button">Stores Data</button>
+        </nav>
+        <main>
+            <div id="bo_addModal" class="content-section">
+                <h2>Add New Entry</h2>
+                <form id="bo_logForm" autocomplete="off" novalidate>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>RTV Date:</label>
+                            <input type="date" id="bo_rtvDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Return Date:</label>
+                            <input type="date" id="bo_returnDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="bo_storeCode">Store Code:</label>
+                            <input type="number" id="bo_storeCode" required autocomplete="off">
+                        </div>
+                        <div class="form-group">
+                            <label for="bo_storeName">Store Name:</label>
+                            <input type="text" id="bo_storeName" required autocomplete="off">
+                        </div>
+                    </div>
+                    <div id="bo_itemsSection">
+                        <div id="bo_itemsContainer"></div>
+                        <button type="button" id="bo_addItem">Add SKU</button>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="bo_BoCheckBySelect">Received by:</label>
+                            <select id="bo_BoCheckBySelect">
+                                <option value="">Select</option>
+                                <option value="C.Datingaling">C.Datingaling</option>
+                                <option value="C.Factor">C.Factor</option>
+                                <option value="L.Espinoza">L.Espinoza</option>
+                                <option value="T.Luterte">T.Luterte</option>
+                                <option value="J.Arinto">J.Arinto</option>
+                                <option value="J.Tubeo">J.Tubeo</option>
+                                <option value="Others">Others</option>
+                            </select>
+                            <div id="bo_BoOther" style="display:none; margin-top:5px;">
+                                <input type="text" id="bo_BoInput" placeholder="Specify Other">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="bo_remarks">Remarks:</label>
+                            <textarea id="bo_remarks"></textarea>
+                        </div>
+                    </div>
+                    <button type="submit">Add Entry</button>
+                </form>
+            </div>
+            <div id="bo_viewModal" class="content-section" style="display: none;">
+                <h2>Log Entries</h2>
+                <section id="bo_logTableSection">
+                    <div class="search-container">
+                        <label for="bo_searchInput">Search:</label>
+                        <input type="text" id="bo_searchInput" placeholder="Search logs...">
+                    </div>
+                    <div class="table-actions">
+                        <button id="bo_exportExcel">Export to Excel</button>
+                        <button id="bo_clearAllData">Clear All Data</button>
+                        <button id="bo_toggleEditLogs">Edit</button>
+                    </div>
+                    <div class="table-container">
+                        <table id="bo_logTable">
+                            <thead>
+                                <tr>
+                                    <th data-sort="rtvDate">RTV Date</th>
+                                    <th data-sort="returnDate">Return Date</th>
+                                    <th data-sort="storeCode">Store Code</th>
+                                    <th data-sort="storeName">Store Name</th>
+                                    <th data-sort="sku">SKU</th>
+                                    <th data-sort="qty">Qty</th>
+                                    <th data-sort="expDate">Exp Date</th>
+                                    <th data-sort="boCheckBy">Received By</th>
+                                    <th data-sort="remarks">Remarks</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+            <div id="bo_storesSection" class="content-section" style="display: none;">
+                <h2>Stores Data</h2>
+                <div class="table-actions">
+                    <button id="bo_addStoreData">Add Data</button>
+                    <button id="bo_addMultipleStoreData">Add Multiple</button>
+                    <button id="bo_clearStoreData">Clear Data</button>
+                    <button id="bo_toggleEditStores">Edit</button>
+                </div>
+                <div class="table-container">
+                    <table id="bo_storesTable">
+                        <thead>
+                            <tr>
+                                <th>Store Code</th>
+                                <th>Store Name</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+            <div id="bo_editModal" class="modal">
+                <div class="modal-content">
+                    <span class="close">&times;</span>
+                    <h2>Edit Entry</h2>
+                    <form id="bo_editForm" autocomplete="off" novalidate>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>RTV Date:</label>
+                                <input type="date" id="bo_editRtvDate" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Return Date:</label>
+                                <input type="date" id="bo_editReturnDate" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="bo_editStoreCode">Store Code:</label>
+                                <input type="number" id="bo_editStoreCode" required autocomplete="off">
+                            </div>
+                            <div class="form-group">
+                                <label for="bo_editStoreName">Store Name:</label>
+                                <input type="text" id="bo_editStoreName" required autocomplete="off">
+                            </div>
+                            <div class="form-group">
+                                <label for="bo_editSku">SKU:</label>
+                                <input type="text" id="bo_editSku" list="vr_skuList" required autocomplete="off">
+                            </div>
+                            <div class="form-group">
+                                <label for="bo_editQty">Qty:</label>
+                                <input type="number" id="bo_editQty" required min="0">
+                            </div>
+                            <div class="form-group">
+                                <label for="bo_editExpDate">Exp Date:</label>
+                                <input type="date" id="bo_editExpDate" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="bo_editBoCheckBySelect">Received by:</label>
+                                <select id="bo_editBoCheckBySelect">
+                                    <option value="">Select</option>
+                                    <option value="C.Datingaling">C.Datingaling</option>
+                                    <option value="C.Factor">C.Factor</option>
+                                    <option value="L.Espinoza">L.Espinoza</option>
+                                    <option value="T.Luterte">T.Luterte</option>
+                                    <option value="J.Arinto">J.Arinto</option>
+                                    <option value="J.Tubeo">J.Tubeo</option>
+                                    <option value="Others">Others</option>
+                                </select>
+                                <div id="bo_editBoOther" style="display:none; margin-top:5px;">
+                                    <input type="text" id="bo_editBoInput" placeholder="Specify Other">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="bo_editRemarks">Remarks:</label>
+                                <textarea id="bo_editRemarks"></textarea>
+                            </div>
+                        </div>
+                        <button type="submit">Save Changes</button>
+                    </form>
+                </div>
+            </div>
+            <div id="bo_removeModal" class="modal">
+                <div class="modal-content remove-modal-content">
+                    <span class="close">&times;</span>
+                    <h2>Confirm Removal</h2>
+                    <p>Do you want to remove this entry?</p>
+                    <div class="modal-actions">
+                        <button id="bo_confirmRemove" class="action-btn confirm">Yes, Remove</button>
+                        <button id="bo_cancelRemove" class="action-btn cancel">Cancel</button>
+                    </div>
+                </div>
+            </div>
+            <div id="bo_clearAllModal" class="modal">
+                <div class="modal-content remove-modal-content">
+                    <span class="close">&times;</span>
+                    <h2>Confirm Clear All Data</h2>
+                    <p>Do you want to clear all log entries? This action cannot be undone.</p>
+                    <div class="modal-actions">
+                        <button id="bo_confirmClearAll" class="action-btn confirm">Yes, Clear All</button>
+                        <button id="bo_cancelClearAll" class="action-btn cancel">Cancel</button>
+                    </div>
+                </div>
+            </div>
+            <div id="bo_addStoreModal" class="modal">
+                <div class="modal-content">
+                    <span class="close">&times;</span>
+                    <h2>Add Store</h2>
+                    <form id="bo_addStoreForm" autocomplete="off" novalidate>
+                        <div class="form-group">
+                            <label for="bo_addStoreCode">Store Code:</label>
+                            <input type="number" id="bo_addStoreCode">
+                        </div>
+                        <div class="form-group">
+                            <label for="bo_addStoreName">Store Name:</label>
+                            <input type="text" id="bo_addStoreName">
+                        </div>
+                        <button type="submit">Add</button>
+                    </form>
+                </div>
+            </div>
+            <div id="bo_editStoreModal" class="modal">
+                <div class="modal-content">
+                    <span class="close">&times;</span>
+                    <h2>Edit Store</h2>
+                    <form id="bo_editStoreForm" autocomplete="off" novalidate>
+                        <div class="form-group">
+                            <label for="bo_editStoreCode">Store Code:</label>
+                            <input type="number" id="bo_editStoreCode">
+                        </div>
+                        <div class="form-group">
+                            <label for="bo_editStoreName">Store Name:</label>
+                            <input type="text" id="bo_editStoreName">
+                        </div>
+                        <button type="submit">Save Changes</button>
+                    </form>
+                </div>
+            </div>
+            <div id="bo_removeStoreModal" class="modal">
+                <div class="modal-content remove-modal-content">
+                    <span class="close">&times;</span>
+                    <h2>Confirm Removal</h2>
+                    <p>Do you want to remove this store data?</p>
+                    <div class="modal-actions">
+                        <button id="bo_confirmRemoveStore" class="action-btn confirm">Yes, Remove</button>
+                        <button id="bo_cancelRemoveStore" class="action-btn cancel">Cancel</button>
+                    </div>
+                </div>
+            </div>
+            <div id="bo_clearStoreModal" class="modal">
+                <div class="modal-content remove-modal-content">
+                    <span class="close">&times;</span>
+                    <h2>Confirm Clear All Store Data</h2>
+                    <p>Do you want to clear all store data? This action cannot be undone.</p>
+                    <div class="modal-actions">
+                        <button id="bo_confirmClearStore" class="action-btn confirm">Yes, Clear All</button>
+                        <button id="bo_cancelClearStore" class="action-btn cancel">Cancel</button>
+                    </div>
+                </div>
+            </div>
+            <div id="bo_addMultipleStoreModal" class="modal">
+                <div class="modal-content">
+                    <span class="close">&times;</span>
+                    <h2>Add Multiple Stores</h2>
+                    <div class="table-container">
+                        <table id="bo_multipleStoreTable">
+                            <thead>
+                                <tr>
+                                    <th>Store Code</th>
+                                    <th>Store Name</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                    <button id="bo_pasteMultipleStoreData" class="action-btn paste">Paste from Clipboard</button>
+                    <button id="bo_addMultipleStoreRow" class="action-btn add-row">Add Row</button>
+                    <button id="bo_saveMultipleStores" class="action-btn confirm">Save All</button>
+                </div>
+            </div>
+        </main>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
+    <script  src="./script.js"></script>
+
+  </body>
+  
+</html>
